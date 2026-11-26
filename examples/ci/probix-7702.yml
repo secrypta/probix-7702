@@ -1,0 +1,86 @@
+# probix-7702 CI template for YOUR repository (copy to .github/workflows/probix-7702.yml).
+#
+# What it does: runs your probix-7702 fixture tests (Foundry tests that call
+# runBatteryWatched / runBattery from probix-7702's ProbixBase) in a pinned Foundry Docker
+# image with a pinned, sha256-verified solc, writes a JSON report, uploads it as a build
+# artifact, and FAILS the job if any listed subject comes out VULNERABLE or ERROR (or emits
+# no verdict at all).
+#
+# Assumptions (see examples/ci/README.md):
+#   - probix-7702 is installed as a library:  forge install secrypta/probix-7702   (lib/probix-7702)
+#   - forge-std is in lib/forge-std
+#   - your subjects are listed in probix-7702/manifest.tsv with kind=safe
+#     (examples/ci/manifest.example.tsv)
+#
+# Nothing here downloads a compiler at test time: forge runs --offline with --use on the solc
+# below, inside a container with no network.
+
+name: probix-7702
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # Foundry image pinned by content digest (forge 1.5.1-stable). Change only together with
+  # the digest; a moving tag such as :stable is not reproducible.
+  PROBIX_IMAGE: ghcr.io/foundry-rs/foundry@sha256:043752653d5be351c71709091b3db97c4421c907eb40ea294195e7f532aadf46
+  # Official solc release + its sha256 from binaries.soliditylang.org/linux-amd64/list.json.
+  # evm_version = "prague" (EIP-7702) needs solc >= 0.8.30.
+  SOLC_FILE: solc-linux-amd64-v0.8.33+commit.64118f21
+  SOLC_SHA256: 1274e5c4621ae478090c5a1f48466fd3c5f658ed9e14b15a0b213dc806215468
+
+jobs:
+  probix-7702:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Tip: pin third-party actions to a full commit SHA in your repo.
+      - name: Checkout (with forge install submodules)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Fetch pinned solc and verify sha256
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/solc" "https://binaries.soliditylang.org/linux-amd64/$SOLC_FILE"
+          echo "$SOLC_SHA256  $RUNNER_TEMP/solc" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/solc"
+          echo "PROBIX_SOLC=$RUNNER_TEMP/solc" >> "$GITHUB_ENV"
+
+      # The gate verifies the solc again (ELF + sha256) before anything runs, then:
+      #   forge test --offline --use <solc> in the pinned image, --network none, --cpus capped.
+      # Exit 0 = every listed subject SAFE; 1 = a subject VULNERABLE / ERROR / missing, an
+      # unlisted verdict, or a failing forge test; 2 = environment error.
+      - name: probix-7702 gate (fail on VULNERABLE / ERROR)
+        run: |
+          bash lib/probix-7702/gate/run-gate.sh --docker \
+            --image "$PROBIX_IMAGE" \
+            --root . \
+            --manifest probix-7702/manifest.tsv \
+            --json probix-7702-report.json
+
+      - name: Summary
+        if: always()
+        run: |
+          if [ -f probix-7702-report.json ]; then
+            {
+              echo "### probix-7702"
+              jq -r '"pass: \(.result.pass)  (exit \(.result.exit_code))"' probix-7702-report.json
+              echo
+              echo "| subject | verdict | outcome |"
+              echo "|---|---|---|"
+              jq -r '.subjects[] | "| \(.id) | \(.verdict // "none") | \(.outcome) |"' probix-7702-report.json
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload JSON report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probix-7702-report
+          path: probix-7702-report.json
+          if-no-files-found: warn
