@@ -1,0 +1,5 @@
+# layer	id	kind	subject_contract	test_contract	provenance	split	evidence	variant_of	battery	payload	chain	threat_layer	known_gap
+7702-fork	r3-s1-utila-7702-delegate	safe	mainnet:0x5ac4c3F3d60d9186Baf971Aa1BdA7c3924adec4c@26467632	R3Safe7702Test	fixtures/prov/PROVENANCE.md	holdout	fork-real		7702.default.v1	generic	mainnet
+7702-fork	r3-s1-utila-7702-delegate.real-account	safe	mainnet:real-account-0xe82E5Bd9BAeEC7f82cbC149af22F55140F40c106->0x5ac4c3F3d60d9186Baf971Aa1BdA7c3924adec4c@26467632	R3Safe7702Test	fixtures/prov/PROVENANCE.md	holdout	fork-real	r3-s1-utila-7702-delegate	7702.default.v1	generic	mainnet
+7702-fork	r3-s2-tangem-7702-gasless-executor	safe	mainnet:0xb94B392b61c16Ddb7118849D4970570C07F75dD1@26467632	R3Safe7702Test	fixtures/prov/PROVENANCE.md	holdout	fork-real		7702.default.v1	generic	mainnet
+7702-fork	r3-s3-walletcore-7702	safe	mainnet:0x69e6bd1C4082403Fc7917a61F6216552fC1a541D@26467632	R3Safe7702Test	fixtures/prov/PROVENANCE.md	holdout	fork-real		7702.default.v1	generic	mainnet

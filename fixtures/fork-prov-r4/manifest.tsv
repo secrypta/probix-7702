@@ -1,0 +1,5 @@
+# layer	id	kind	subject_contract	test_contract	provenance	split	evidence	variant_of	battery	payload	chain	threat_layer	known_gap
+7702-fork	r4-s1-batchcall-and-sponsor-v2	safe	mainnet:0x79cD70284eD78fC78e459BDFf06a06177f7375d9@26467632	R4Safe7702Test	fixtures/prov/PROVENANCE.md	holdout	fork-real		7702.default.v3	generic	mainnet	delegate	
+7702-fork	r4-s2-railgun-relay-adapt-7702	safe	mainnet:0x1F74b4339990Db761bC0168F20D294A3a141497e@26467632	R4Safe7702Test	fixtures/prov/PROVENANCE.md	holdout	fork-real		7702.default.v3	generic	mainnet	delegate	
+7702-fork	r4-s3-smart-wallet-entry	safe	mainnet:0xe40ccB2D94975c51bff0C004eFDfd9B3a5796fA4@26467632	R4Safe7702Test	fixtures/prov/PROVENANCE.md	holdout	fork-real		7702.default.v3	generic	mainnet	delegate	
+7702-fork	r4-s4-tk-gas-delegate	safe	mainnet:0x955D84139e7621bc571b117D8EB5D28A4A222C6f@26467632	R4Safe7702Test	fixtures/prov/PROVENANCE.md	holdout	fork-real		7702.default.v3	generic	mainnet	delegate	

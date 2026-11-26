@@ -1,0 +1,55 @@
+name: ci
+
+# Reproducibility gate for probix-7702: on every push/PR, a clean GitHub-hosted runner fetches
+# the pinned build dependency and re-runs the two-sided gate exactly as documented, in Docker
+# (Foundry runs inside the container). A green check means the toolkit's claim - every
+# vulnerable fixture flagged VULNERABLE, every safe fixture SAFE, 0 false positives / 0 false
+# negatives on the labeled corpus - reproduces from scratch on a machine that is not ours. This
+# is a self-consistency check of the corpus against the method, not blind detection accuracy; we
+# do not publish precision/recall or accuracy figures (honesty gate = mechanism level only).
+# The gate self-test runs first: it is deterministic (no Docker/Foundry/network) and proves the
+# scoring logic itself (verdict join, confusion, exit contract) on synthetic cases.
+#
+# Note: these jobs run only once the repository is public on GitHub (Actions do not execute
+# before the first push). Everything is offline + first-party / permissively-vendored fixtures
+# in an ephemeral, isolated runner, so running the Solidity in Docker is safe.
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: two-sided gate (Docker/Foundry)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Gate self-test - scoring logic on synthetic cases (no Docker/Foundry)
+        run: make gate-selftest
+
+      - name: Fetch pinned forge-std (build dependency)
+        run: make forge-std
+
+      # The gate never lets forge/svm pick or download a compiler. Fetch the one official solc
+      # release it is pinned to; run-gate.sh refuses it unless it is an ELF with the exact
+      # sha256 pinned in gate/run-gate.sh (checked BEFORE anything executes).
+      - name: Fetch pinned solc 0.8.33 (official release binary)
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/solc-0.8.33" \
+            https://binaries.soliditylang.org/linux-amd64/solc-linux-amd64-v0.8.33+commit.64118f21
+          chmod +x "$RUNNER_TEMP/solc-0.8.33"
+          echo "PROBIX_SOLC=$RUNNER_TEMP/solc-0.8.33" >> "$GITHUB_ENV"
+
+      - name: Two-sided gate - fire on vuln, silent on safe, 0 FP / 0 FN
+        run: make gate

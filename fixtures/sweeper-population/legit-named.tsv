@@ -1,0 +1,12 @@
+# Named, attested-safe EIP-7702 delegate implementations (legit ground truth, 0-FP control).
+# These are exactly track A's named fork-safe corpus (fixtures/fork-safe/<id>/PROVENANCE.md carries
+# each one's verified source, license and bytecode pin). The generic ambient-deposit probe MUST stay
+# SILENT on all of them; a flag here is an FP (or a real finding -> stop + report to M).
+# address<TAB>name<TAB>kind
+0x63c0c19a282a1B52b07dD5a65b58948A07DAE32B	metamask-stateless-delegator	legit
+0x4Cd241E8d1510e30b2076397afc7508Ae59C66c9	simple7702account	legit
+0x69007702764179f14F51cdce752f4f775d74E139	alchemy-sma7702-v1.0.0	legit
+0x77021100bD87b7008E5E1989d0eB38555d0d0000	alchemy-sma7702-v1.1.0	legit
+0x000000004F43C49e93C970E84001853a70923B03	biconomy-nexus-7702	legit
+0x7702cb554e6bFb442cb743A7dF23154544a7176C	coinbase-smart-wallet-7702	legit
+0xd6CEDDe84be40893d153Be9d467CD6aD37875b28	zerodev-kernel-7702	legit

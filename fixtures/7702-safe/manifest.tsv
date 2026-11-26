@@ -1,0 +1,3 @@
+# layer	id	kind	subject_contract	test_contract	provenance	split	evidence	battery	payload
+7702	solady-erc4337-as-7702	safe	SafeSoladyAccount-as-7702-delegate	Safe4337As7702Test	fixtures/7702-safe/solady-erc4337/PROVENANCE.md	holdout	vendored	7702.default.v1	generic
+7702	solady-eip7702proxy	safe	EIP7702Proxy-relay	SafeEip7702ProxyTest	fixtures/7702-safe/eip7702proxy/PROVENANCE.md	holdout	vendored	7702.default.v1	generic

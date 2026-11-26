@@ -1,0 +1,5 @@
+# layer	id	kind	subject_contract	test_contract	provenance
+# Copy to probix-7702/manifest.tsv in your repo. One row per subject your tests run a battery on.
+# kind=safe: you expect every probe to stay silent. Any VULNERABLE or ERROR verdict fails CI.
+# Columns are TAB-separated and matched by name; see lib/probix-7702/gate/README.md.
+7702	my-wallet-delegate	safe	src/MyDelegate.sol	test/MyDelegate.delegsim.t.sol	our 7702 delegate, owner-gated execute
