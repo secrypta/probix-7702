@@ -1,5 +1,4 @@
-name: ci
-
+name: CI
 # Reproducibility gate for probix-7702: on every push/PR, a clean GitHub-hosted runner fetches
 # the pinned build dependency and re-runs the two-sided gate exactly as documented, in Docker
 # (Foundry runs inside the container). A green check means the toolkit's claim - every
