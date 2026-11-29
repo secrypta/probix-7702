@@ -135,6 +135,66 @@ forge install secrypta/probix-7702      # self-contained: the kit engine ships i
 See [`docs/DESIGN.md`](docs/DESIGN.md) for the builder workflow and [`examples/ci/`](examples/ci/)
 for a CI template.
 
+## Use in CI
+
+probix-7702 ships as a GitHub Action (`action.yml`, composite, Linux x64 runners with Docker). It runs
+the published gate exactly as [`examples/ci/`](examples/ci/) does: your probix-7702 tests run inside
+the digest-pinned Foundry image with `--network none` and CPU / memory / PID caps, against the
+official solc 0.8.33 release pinned by sha256, with the published battery `7702.default.v1`.
+
+```yaml
+# .github/workflows/probix-7702.yml
+name: probix-7702
+on: [push, pull_request]        # never pull_request_target
+permissions:
+  contents: read
+jobs:
+  probix-7702:
+    runs-on: ubuntu-latest      # Linux x64 with Docker
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          submodules: recursive # lib/probix-7702 and lib/forge-std
+      - uses: secrypta/probix-7702@<tag>        # or the full commit SHA
+        with:
+          manifest: probix-7702/manifest.tsv     # your subjects, kind=safe
+          # fork-url: ${{ secrets.MAINNET_FORK_URL }}   # optional fork replay of test/fork*/
+```
+
+Install the library at the **same release** as the action (`forge install secrypta/probix-7702@<tag>`).
+The action compares its own `gate/run-gate.sh` and `src/core/**` with `lib/probix-7702` and stops with
+exit 2 if they differ, so `@<tag>` pins both the runner and the verdict protocol.
+
+| input | default | meaning |
+|---|---|---|
+| `manifest` | `probix-7702/manifest.tsv` | your subjects (one row per test id, `kind=safe`); several files separated by spaces or commas |
+| `root` | `.` | Foundry project root |
+| `probix-lib` | `lib/probix-7702` | the installed library (same release as the action) |
+| `cpus` / `mem` | `2` / `4g` | Docker caps for the test container |
+| `fork-url` | — | optional mainnet archive RPC, from a secret; replays the fork tests in `fork-manifest` |
+| `fork-manifest` | `probix-7702/fork-manifest.tsv` | fork-replay subjects (only with `fork-url`) |
+| `report` | `true` | upload the JSON report as the `probix-7702-report` artifact |
+
+Exit codes: **0** = every listed subject SAFE; **1** = not every subject is SAFE - a subject is
+VULNERABLE, ERROR or has no verdict, or a forge test failed. Exit 1 means "not SAFE", not
+necessarily "vulnerable": the job summary lists VULNERABLE subjects separately from ERROR /
+no-verdict ones. **2** = environment or input error (solc, Docker, compile, a library release that
+differs from the action). Outputs: `vulnerable`, `not-safe`, `report-file`.
+
+Fork replay: with `fork-url` the test container gets network access and the RPC URL (passed to the
+container by variable name, never on a command line or in a log), and runs your Solidity. Run the
+workflow on `push` / `pull_request` only, **never on `pull_request_target`** - that would run code
+from someone else's pull request with your secret. On pull requests from forks GitHub does not
+expose secrets, so the action runs the offline gate only and the summary says
+"replay skipped (no fork-url)"; that is expected, not an error. Without `fork-url` nothing in the
+container can reach the network. No telemetry.
+
+SAFE means no probe in this battery drained it, not a proof of security.
+
+The action is exercised on every push by [`.github/workflows/action-selftest.yml`](.github/workflows/action-selftest.yml):
+the kit's own corpus must pass, a known-vulnerable delegate labeled `safe` must fail on exactly that
+subject, and a library from a different release must be rejected.
+
 ## Reproducibility & safety
 Offline only — pinned bytecode / minimized repro on a fixed fork, in a pinned Foundry Docker image
 with CPU / memory / PID limits; the Solidity compiler is a pinned official release checked by sha256 +

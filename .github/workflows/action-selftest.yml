@@ -1,0 +1,78 @@
+# probix-7702 GitHub Action self-test (the demo): runs this repository's action (`uses: ./`) and
+# asserts both sides.
+#   (a) the kit's own labeled corpus: every vulnerable fixture VULNERABLE, every safe one SAFE -> pass
+#   (b) a user-style manifest that labels one known-vulnerable delegate (crimeenjoyor) as `safe`, as if
+#       it were the user's product -> the step MUST fail, and only because of that subject (FP)
+#   (c) a library that is a different release than the action -> exit 2 (strict release check)
+name: action-selftest
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Fetch the pinned forge-std
+        run: make forge-std
+
+      - name: (a) own corpus through the action (must pass)
+        id: corpus
+        uses: ./
+        with:
+          manifest: auto
+          probix-lib: .
+          report: "false"
+
+      - name: Prepare (b) and (c)
+        run: |
+          set -euo pipefail
+          mkdir -p selftest
+          awk -F'\t' 'BEGIN{OFS="\t"} !/^#/ && $2=="crimeenjoyor"{$3="safe"} {print}' \
+            fixtures/7702/manifest.tsv > selftest/fp-manifest.tsv
+          grep -qP '\tcrimeenjoyor\tsafe\t' selftest/fp-manifest.tsv
+          mkdir -p selftest/other-release/gate
+          cp -r src selftest/other-release/
+          cp gate/run-gate.sh selftest/other-release/gate/
+          echo '# a different release' >> selftest/other-release/gate/run-gate.sh
+
+      - name: (b) vulnerable delegate labeled safe (must fail)
+        id: fp
+        continue-on-error: true
+        uses: ./
+        with:
+          manifest: selftest/fp-manifest.tsv fixtures/7702-safe/manifest.tsv fixtures/core/manifest.tsv
+          probix-lib: .
+          report: "false"
+
+      - name: (c) library from a different release (must exit 2)
+        id: release
+        continue-on-error: true
+        uses: ./
+        with:
+          manifest: auto
+          probix-lib: selftest/other-release
+          report: "false"
+
+      - name: Assert
+        env:
+          CORPUS_OUTCOME: ${{ steps.corpus.outcome }}
+          FP_OUTCOME: ${{ steps.fp.outcome }}
+          FP_REPORT: ${{ steps.fp.outputs.report-file }}
+          RELEASE_OUTCOME: ${{ steps.release.outcome }}
+        run: |
+          set -euo pipefail
+          [ "$CORPUS_OUTCOME" = success ] || { echo "::error::own corpus did not pass"; exit 1; }
+          [ "$FP_OUTCOME" = failure ] || { echo "::error::a vulnerable delegate labeled safe passed"; exit 1; }
+          bad=$(jq -r '[.subjects[] | select(.outcome != "TP" and .outcome != "TN") | "\(.id):\(.outcome)"] | join(",")' "$FP_REPORT")
+          [ "$bad" = "crimeenjoyor:FP" ] || { echo "::error::expected exactly crimeenjoyor:FP, got '$bad'"; exit 1; }
+          [ "$RELEASE_OUTCOME" = failure ] || { echo "::error::a different library release was accepted"; exit 1; }
+          echo "ok: corpus pass; vulnerable-labeled-safe fails on exactly crimeenjoyor (FP); release mismatch rejected"
