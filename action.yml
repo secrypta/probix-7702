@@ -1,0 +1,83 @@
+name: probix-7702
+description: Behavioural test of your EIP-7702 delegate against the published probix-7702 battery (Foundry, pinned toolchain).
+author: secrypta
+branding:
+  icon: shield
+  color: gray-dark
+
+inputs:
+  manifest:
+    description: >-
+      Manifest(s) listing your subjects (one row per test id, kind=safe), relative to `root`;
+      several files separated by spaces or commas.
+      `auto` = discover fixtures/*/manifest.tsv (how this repository tests itself).
+    default: probix-7702/manifest.tsv
+  root:
+    description: Foundry project root (contains foundry.toml, lib/forge-std and the probix-7702 library).
+    default: "."
+  probix-lib:
+    description: Path of the installed probix-7702 library, relative to `root`. Must be the same release as this action.
+    default: lib/probix-7702
+  cpus:
+    description: Docker CPU cap for the test container.
+    default: "2"
+  mem:
+    description: Docker memory cap for the test container (e.g. 4g).
+    default: 4g
+  fork-url:
+    description: >-
+      Optional mainnet archive RPC URL - pass it from a secret only (secrets.MAINNET_FORK_URL).
+      Empty = offline gate only. When set, the fork tests under test/fork*/ listed in
+      `fork-manifest` are replayed as well.
+    default: ""
+  fork-manifest:
+    description: Manifest of the fork-replay subjects (used only when fork-url is set), relative to `root`.
+    default: probix-7702/fork-manifest.tsv
+  report:
+    description: true = upload the JSON report(s) as the `probix-7702-report` build artifact.
+    default: "true"
+
+outputs:
+  vulnerable:
+    description: Number of subjects a probe drained (VULNERABLE).
+    value: ${{ steps.gate.outputs.vulnerable }}
+  not-safe:
+    description: Number of subjects that are not SAFE (VULNERABLE, ERROR or no verdict).
+    value: ${{ steps.gate.outputs.not-safe }}
+  report-file:
+    description: Path of the offline gate's JSON report.
+    value: ${{ steps.gate.outputs.report-file }}
+
+runs:
+  using: composite
+  steps:
+    - name: Check runner platform
+      shell: bash
+      run: |
+        if [ "${{ runner.os }}" != "Linux" ] || [ "${{ runner.arch }}" != "X64" ]; then
+          echo "::error title=probix-7702::probix-7702 runs on Linux x64 runners with Docker only (got ${{ runner.os }} ${{ runner.arch }}); use runs-on: ubuntu-latest"
+          exit 2
+        fi
+
+    - name: probix-7702 gate
+      id: gate
+      shell: bash
+      env:
+        INPUT_MANIFEST: ${{ inputs.manifest }}
+        INPUT_ROOT: ${{ inputs.root }}
+        INPUT_PROBIX_LIB: ${{ inputs.probix-lib }}
+        INPUT_CPUS: ${{ inputs.cpus }}
+        INPUT_MEM: ${{ inputs.mem }}
+        INPUT_FORK_MANIFEST: ${{ inputs.fork-manifest }}
+        MAINNET_FORK_URL: ${{ inputs.fork-url }}
+      run: bash "$GITHUB_ACTION_PATH/action/run.sh"
+
+    - name: Upload JSON report
+      if: ${{ always() && inputs.report == 'true' }}
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+      with:
+        name: probix-7702-report
+        path: |
+          ${{ runner.temp }}/probix-7702-report.json
+          ${{ runner.temp }}/probix-7702-replay-report.json
+        if-no-files-found: ignore
