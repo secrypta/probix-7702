@@ -1,6 +1,9 @@
 # probix-7702
 
 [![ci](https://github.com/secrypta/probix-7702/actions/workflows/ci.yml/badge.svg)](https://github.com/secrypta/probix-7702/actions/workflows/ci.yml)
+[![GitHub Marketplace](https://img.shields.io/badge/Marketplace-probix--7702-2ea44f?logo=github)](https://github.com/marketplace/actions/probix-7702)
+[![release](https://img.shields.io/github/v/release/secrypta/probix-7702)](https://github.com/secrypta/probix-7702/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **A dynamic EIP-7702 / account-abstraction account-safety test-kit — bring your own target.**
 
