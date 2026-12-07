@@ -91,7 +91,7 @@ Offline / fork of a pinned block, Docker with `--cpus`. `fetch_verified_abi.py` 
 key from a file only (never argv/logs/output); its only host reference is the public Etherscan V2
 endpoint constant (as in `build_history_candidates.py`); no RPC host or key value is ever written to
 any committed file. The committed `fixtures/abi-synth/registry-entries.json` holds only public ABIs
-and codehashes. See CLAUDE.md s.GRANITsA.
+and codehashes.
 
 ## Order and scope
 

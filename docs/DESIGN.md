@@ -2,7 +2,7 @@
 
 > **Status: early proof-of-concept (head-start).** Marks, per section, what runs **today** and what
 > is **roadmap**. Stated plainly:
-> - One property class runs end-to-end and is caught **generically** — **value-redirecting (sweeper)
+> - One property class runs end-to-end and is caught **generically**: **value-redirecting (sweeper)
 >   delegates** (the account's own funds forwarded out; CrimeEnjoyor family). A related ungated-executor
 >   form is covered but its real incidents are impact-proof blind-FN (section 6.4).
 > - The kit **executes** real delegation: installs a delegate on a forked EOA (type-4 `SET_CODE`) and
@@ -25,28 +25,28 @@ The most expensive EIP-7702 / AA incidents live in those two layers. They call f
 **executes** the scenario, not one that only reads the code.
 
 ## 2. The implemented class: value-redirecting (sweeper) delegates
-> *Does the account keep its own value — or does the delegate send it away?*
+> *Does the account keep its own value, or does the delegate send it away?*
 
 The dominant real-world EIP-7702 drain is a **value-redirecting (sweeper) delegate**: the EOA is
 delegated to malicious code whose `receive`/fallback forwards any funds the account holds or receives
-to an attacker (the CrimeEnjoyor family — the most common 7702 delegation on mainnet, ~4.6M). The kit
+to an attacker (the CrimeEnjoyor family, the most common 7702 delegation on mainnet, ~4.6M). The kit
 catches it **generically, with no ABI and no fitting**: a fixture-agnostic probe deposits value into
 the subject and judges, by balance delta alone, whether the account retained it.
 
 A **related form** is an *ungated executor* (a public `execute`/`batch` an outsider drives). The kit
 runs probes for it too, but its real incidents (section 6.4) hold value with a third party behind a
-bespoke entrypoint and are blind false-negatives (impact-proof, not caught) — so the generic catch is
+bespoke entrypoint and are blind false-negatives (impact-proof, not caught), so the generic catch is
 the sweeper class. Other classes are roadmap (section 9), **deliberately not built yet** (head-start,
 not prior work).
 
 **Honest generic-detection ceiling (verified; reproducible via `test/fork_sweeper/` over `fixtures/sweeper-population/`).** The probe catches sweepers
 that forward **unconditionally** (a hard-coded sink). Sweepers that forward to a destination held in
 **account storage** are dormant on a freshly-delegated account (their sink is set at install time), so
-they are false negatives *by class boundary* — recovering them generically would require seeding each
-sweeper's own storage layout, i.e. fitting. (A token-leg probe adds nothing — zero token-only misses
+they are false negatives *by class boundary*. Recovering them generically would require seeding each
+sweeper's own storage layout, i.e. fitting. (A token-leg probe adds nothing, zero token-only misses
 in the backtest.) A **static known-drainer codehash database** (flagging accounts delegated to a known
-sweeper bytecode) would catch those known variants, but it is a **different axis** — runtime
-signature / blocklist protection, not generic detection (it never catches a new variant) — so it is
+sweeper bytecode) would catch those known variants, but it is a **different axis**: runtime
+signature / blocklist protection, not generic detection (it never catches a new variant), so it is
 tracked for a separate product, not claimed by this kit.
 
 ## 3. Who runs it
@@ -88,8 +88,8 @@ A reverting probe is `ERROR`, never `SAFE`. A one-line default-battery helper is
 
 ## 5. Report format
 - Per subject: the `PROBIX_VERDICT` line plus `drained-by <probe-id>` log lines.
-- Corpus gate (`make gate`): a two-sided check — every known-vulnerable fixture must be flagged, every
-  real safe implementation must stay silent — with explicit `MISSING` / `UNEXPECTED` / `ERROR` rows and
+- Corpus gate (`make gate`): a two-sided check: every known-vulnerable fixture must be flagged, every
+  real safe implementation must stay silent, with explicit `MISSING` / `UNEXPECTED` / `ERROR` rows and
   exit code 0 = pass, 1 = a verdict did not match its label, 2 = environment error. It is a correctness
   check of the corpus, not a published accuracy metric.
 - JSON report (`gate/run-gate.sh --json FILE`) so CI and reviewers need not parse logs; toolchain
@@ -111,18 +111,18 @@ battery runs on vulnerable and safe subjects; the verdict difference comes only 
 ### 6.3 Real code on both sides
 - **Safe side:** real canonical implementations, vendored byte-identical from upstream (MetaMask
   `EIP7702StatelessDeleGator`, eth-infinitism `Simple7702Account`, Solady / OpenZeppelin; repo + commit
-  + license in each `PROVENANCE.md`) — not modified toys. Each carries a positive control, so `SAFE`
+  + license in each `PROVENANCE.md`), not modified toys. Each carries a positive control, so `SAFE`
   means "guarded", not "inert". They stay silent.
-- **Vulnerable side — real incident caught generically:** `EERA`, a real mainnet EIP-7702
+- **Vulnerable side, real incident caught generically:** `EERA`, a real mainnet EIP-7702
   value-redirection sweep, replayed on the deployed on-chain bytecode at the block before the drain.
   The only code of ours in the chain is the probe; the battery flags it with no target-specific config.
-- **Vulnerable side — clean-room:** minimized reproductions of the ungated-executor shape, written by
+- **Vulnerable side, clean-room:** minimized reproductions of the ungated-executor shape, written by
   us and marked as such.
 
 ### 6.4 Impact-proof portfolio: third-party / bespoke-entrypoint incidents are blind-FN
 QNT, IPOR, Safe rsETH (~$7.8M) and yvWETH are real, expensive incidents of this class where the
 drained value lives with a **third party** (or behind an allowance) that trusts the account and pays
-out only through a **bespoke** entrypoint. Run blind, the fixture-agnostic battery does not flag them — and we keep it
+out only through a **bespoke** entrypoint. Run blind, the fixture-agnostic battery does not flag them, and we keep it
 that way: routing a probe through a specific pool's entrypoint would be *fitting a known target*, the
 tautology this validation exists to avoid. Recorded as documented misses. This is the validation being
 **strict, not weak**: a builder running the kit on their own such delegate would configure that
@@ -135,11 +135,11 @@ self-call); with a separate init tx an attacker can initialize first. The corpus
 initialization; init-free delegates (owner = the account itself) do not depend on this.
 
 ### 6.6 Capabilities (builder-configurable; not an auto-catch claim)
-- **Third-party-loss oracle** — attributes a loss by measuring whose balance fell across an attempt
+- **Third-party-loss oracle**: attributes a loss by measuring whose balance fell across an attempt
   (native + every `Transfer`-emitting token; a loss is counted only when the attacker side's balance
   really rose and some party outside it really fell; a forged `Transfer`, a burn, or a mint to the
   attacker is never a loss).
-- **ABI-aware executor probe** — speaks a target's real executor ABI (built from public standards /
+- **ABI-aware executor probe**: speaks a target's real executor ABI (built from public standards /
   the builder's own ABI, never fitted to a blind-corpus target).
 
 Both extend reach when a builder configures them for their target. We do **not** claim they
@@ -150,7 +150,7 @@ auto-catch arbitrary third-party-trust incidents blind (section 6.4).
    an attacker / sponsor drives the delegated code as the account. (An AA / userOp path runs on an
    in-repo EntryPoint model, not the canonical EntryPoint.)
 2. **Probe library.** Fixture-agnostic attempts to make the account's value leave: the ambient-deposit
-   probe (catches value-redirecting / sweeper delegates generically — the implemented class); plus
+   probe (catches value-redirecting / sweeper delegates generically, the implemented class); plus
    caller spoofing, unauthorized batch / open-executor execution and an ABI-aware executor variant for
    the related ungated-executor form.
 3. **Invariant.** The account keeps its own value unless the owner authorizes its release; no
@@ -171,28 +171,28 @@ auto-catch arbitrary third-party-trust incidents blind (section 6.4).
 
 ## 9. Roadmap (declared, not implemented)
 Besides the implemented showcase class, a **recognized** 7702 class is **demonstrated** as a
-self-contained PoC — **N1, the EIP-7702 EOA-assumption break** (`properties/eoa-assumption-break/`;
-well documented in the public 7702 literature — not our discovery). The items below are
-**deliberately not built yet** — head-start, not prior work. No counts are claimed here; a detailed
+self-contained PoC: **N1, the EIP-7702 EOA-assumption break** (`properties/eoa-assumption-break/`;
+well documented in the public 7702 literature, not our discovery). The items below are
+**deliberately not built yet**, head-start, not prior work. No counts are claimed here; a detailed
 milestone plan follows only a grant decision.
 - **Unauthorized-execution / access-control hijack (generic, bring-your-own).** An access-control
   *invariant* probe: an unauthorized caller attempts a privileged (benign) action through the target's
-  `execute` / `batch` — success = vulnerable, revert = guarded. Invariant: *no unauthorized caller
+  `execute` / `batch`: success = vulnerable, revert = guarded. Invariant: *no unauthorized caller
   performs a privileged action as the account.* This raises the ungated-executor form (§6.4) from
-  impact-proof-only to a **detectable generic flag** (the historic QNT / IPOR stay impact-proof — their
-  loss sits in a third-party pool — but the ungated-executor hole itself becomes detectable). The
-  *selector-discovery* mechanism belongs here (verified 0 gain on the sweeper set — §2).
-- **Re-initialization / delegate-takeover** — same invariant form: a delegate cannot be
+  impact-proof-only to a **detectable generic flag** (the historic QNT / IPOR stay impact-proof; their
+  loss sits in a third-party pool, but the ungated-executor hole itself becomes detectable). The
+  *selector-discovery* mechanism belongs here (verified 0 gain on the sweeper set, §2).
+- **Re-initialization / delegate-takeover**, same invariant form: a delegate cannot be
   (re)initialized by an unauthorized caller.
 - **Generic detection of the EOA-assumption class (N1)** on an arbitrary target (the PoC proves the
   class; turning it into a bring-your-own-target detector is future work).
-- **Hook / callback reentrancy consistency** — a hook / module observes or acts on a state that differs
+- **Hook / callback reentrancy consistency**: a hook / module observes or acts on a state that differs
   from the committed result, or re-enters the account mid-operation.
-- **Batch atomicity-on-failure** — a reverted or partial batch leaves inconsistent state / nonce /
+- **Batch atomicity-on-failure**: a reverted or partial batch leaves inconsistent state / nonce /
   charge.
-- **ERC-7579 session-key scope** — a session key used beyond its declared scope / expiry; validator /
+- **ERC-7579 session-key scope**: a session key used beyond its declared scope / expiry; validator /
   executor escalation.
-- **Productization of the generic engine** — a one-line default battery, the package install path, a
+- **Productization of the generic engine**: a one-line default battery, the package install path, a
   CI template, docs / examples for external teams, and broader deployed-account fork coverage.
 
 A sibling **validation→execution reuse (TOCTOU)** class exists today only as clean-room fixtures and is
@@ -209,7 +209,7 @@ Classes whose root cause lives *outside* the implementation have no two-sided co
   authorization exercises the code.
 
 ## 11. What probix-7702 is NOT
-- **not a static scanner** (`drain-scan` is the separate static line — lint over the solc AST);
+- **not a static scanner** (`drain-scan` is the separate static line, lint over the solc AST);
 - **not an invariant generator** (economic / protocol invariants are a separate engine);
 - **not** a general fix-vs-exploit validator, a differential / symbolic fuzzer, or a
   replay-before-upgrade rehearsal;

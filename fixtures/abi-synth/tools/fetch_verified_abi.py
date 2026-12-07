@@ -10,7 +10,7 @@
 # It emits an entries JSON ([{tag, codehash, abi}]) that abi_synth.py folds into AbiRegistry.sol.
 # The transform downstream (ABI -> templates) is identical to the in-repo path: no target knowledge.
 #
-# BOUNDARY (CLAUDE.md s.GRANITsA): the Etherscan key is read from a file only, never in argv, logs,
+# BOUNDARY: the Etherscan key is read from a file only, never in argv, logs,
 # output or the committed entries. The RPC endpoint comes from an env var (never printed). The output
 # contains only public chain data (ABI + codehash), no host/url/key.
 #

@@ -6,7 +6,7 @@ import {EoaGuardedVault} from "../../fixtures/7702/eoa-assumption/EoaGuardedVaul
 import {ReentrantDelegate} from "../../fixtures/7702/eoa-assumption/ReentrantDelegate.sol";
 import {PlainReentrantContract} from "../../fixtures/7702/eoa-assumption/PlainReentrantContract.sol";
 
-/// @title Eip7702EoaAssumptionBreak — N1 demo (a recognized 7702 class, proven on executed txs).
+/// @title Eip7702EoaAssumptionBreak: N1 demo (a recognized 7702 class, proven on executed txs).
 /// @notice EIP-7702 breaks another protocol's `msg.sender == tx.origin` EOA-only assumption. The
 ///         guard that blocks an ordinary contract is satisfied by a 7702-delegated EOA that
 ///         nonetheless executes code (reentrancy here). The two tests are a differential: the

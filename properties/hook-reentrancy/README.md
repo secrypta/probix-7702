@@ -17,4 +17,4 @@ A hook / callback cannot observe or exploit a state that differs from the operat
 result; no module re-enters to move value as the account.
 
 ## Verdict basis (planned)
-An executed delta caused through the hook / reentrancy path — never a declaration.
+An executed delta caused through the hook / reentrancy path, never a declaration.

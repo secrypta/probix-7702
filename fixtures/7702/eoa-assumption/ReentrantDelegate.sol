@@ -3,9 +3,9 @@ pragma solidity ^0.8.33;
 
 import {EoaGuardedVault} from "./EoaGuardedVault.sol";
 
-/// @title ReentrantDelegate — malicious EIP-7702 delegate; runs AS the attacker's EOA.
+/// @title ReentrantDelegate: malicious EIP-7702 delegate; runs AS the attacker's EOA.
 /// @notice When the attacker delegates their EOA to this code, the EOA both passes the victim's
-///         `msg.sender == tx.origin` guard AND runs this code — re-entering while funds remain.
+///         `msg.sender == tx.origin` guard AND runs this code, re-entering while funds remain.
 ///         The immutable `vault` is inlined into the delegate bytecode, so it resolves when the
 ///         EOA executes this code under 7702.
 contract ReentrantDelegate {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.33;
 
-/// @title EoaGuardedVault — a protocol that trusts an "EOA-only" guard (N1 demo).
+/// @title EoaGuardedVault: a protocol that trusts an "EOA-only" guard (N1 demo).
 /// @notice Many protocols gate a sensitive path with `require(msg.sender == tx.origin)` to ensure the
 ///         caller is a plain EOA that cannot run code mid-call (so reentrancy / contract tricks are
 ///         "impossible"). EIP-7702 breaks that assumption: a delegated EOA satisfies

@@ -23,7 +23,7 @@
 #                 file (never argv, never printed, never written to any output). Writes the raw export
 #                 so a later run can use --raw offline.
 #
-# BOUNDARY (CLAUDE.md s.GRANITsA): the API key is read from a file only, never embedded in argv, logs
+# BOUNDARY: the API key is read from a file only, never embedded in argv, logs
 # or output; no endpoint URL or key is written to the candidate JSON or the raw export we keep.
 #
 # Usage:

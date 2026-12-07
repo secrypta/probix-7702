@@ -17,4 +17,4 @@ A failed or partial operation leaves no half-applied state, no inconsistent nonc
 work not done.
 
 ## Verdict basis (planned)
-An executed state / nonce / balance delta after an induced failure — never a declaration.
+An executed state / nonce / balance delta after an induced failure, never a declaration.
